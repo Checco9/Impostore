@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#121212" />
+  <link rel="icon" href="icon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>IMPOSTORE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      background: #121212;
+      color: #e74c3c;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100dvh;
+      padding: 20px;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0.2em 0 0.1em;
+      font-weight: 700;
+      text-shadow: 0 0 8px #e74c3c, 0 0 12px #ff5252;
+      font-size: clamp(2em, 10vw, 2.8em);
+      user-select: none;
+      text-align: center;
+    }
+
+    #sottotitolo {
+      font-style: italic;
+      color: #ff7567;
+      margin: 0 0 30px;
+      user-select: none;
+    }
+
+    .container {
+      background: #222;
+      border-radius: 16px;
+      box-shadow: 0 0 15px #e74c3c88 inset;
+      width: 90vw;
+      max-width: 480px;
+      padding: 25px 30px;
+      margin-bottom: 25px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container.active {
+      display: flex !important;
+    }
+
+    h3 {
+      color: #ccc;
+      font-weight: 600;
+      font-size: 1.1rem;
+      user-select: none;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      box-shadow: inset 0 0 7px #99999955;
+      transition: box-shadow 0.3s ease;
+      color: #222;
+      font-weight: 600;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      box-shadow: 0 0 10px #e74c3caa;
+    }
+
+    input[readonly] {
+      background: #eee;
+      color: #555;
+      cursor: default;
+      font-style: italic;
+      text-align: center;
+    }
+
+    button {
+      background: #e74c3c;
+      border: none;
+      border-radius: 30px;
+      color: white;
+      padding: 14px 0;
+      width: 100%;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px #e74c3cbb;
+      transition: background-color 0.25s ease;
+      user-select: none;
+      outline: none;
+    }
+
+    button:hover {
+      background: #ff4e3e;
+      outline: none;
+      box-shadow: none;
+    }
+
+    button:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    #notifica {
+      color: #ff6d6d;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin: 10px 0 0 0;
+      min-height: 32px;
+      text-shadow: 0 0 7px #ff2d2d;
+      user-select: none;
+    }
+
+    .row-buttons {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .row-buttons button {
+      width: 48%;
+      box-shadow: 0 0 8px #ff4c4caa;
+      font-weight: 700;
+    }
+
+    #info,
+    #info1 {
+      background: #222;
+      border-radius: 16px;
+      box-shadow: 0 0 15px #e74c3c88 inset;
+      width: 90vw;
+      max-width: 480px;
+      padding: 25px 30px;
+      margin-bottom: 25px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1000;
+    }
+
+    #info.active,
+    #info1.active {
+      display: flex !important;
+    }
+
+    #info button,
+    #info1 button {
+      width: 30%;
+      margin: 1% 1.7%;
+      font-size: 1.3rem;
+      padding: 12px 0;
+      box-shadow: 0 0 12px #fff2;
+      color: #222;
+      background: #fff;
+      border-radius: 40%;
+      font-weight: 700;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    #info button:hover,
+    #info1 button:hover {
+      background: #ddd;
+    }
+
+    #gamearea3 .triple-buttons {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    #gamearea3 .triple-buttons button {
+      flex: 1;
+      max-width: 30%;
+      font-weight: 700;
+      box-shadow: 0 0 10px #ff4c4caa;
+      padding: 12px 0;
+      cursor: pointer;
+    }
+
+    /* ANIMAZIONE FINALE */
+    #finale {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: #e74c3c;
+      color: #fff;
+      border-radius: 20px;
+      padding: 40px 30px;
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 0 25px #ff0000cc;
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+      z-index: 20000;
+      /* L'animazione NON deve essere qui: se lo è, parte subito al caricamento
+         della pagina e mostra il riquadro rosso vuoto (l'"ovale rosso") anche
+         se la partita non è finita. Va applicata solo quando si aggiunge .show */
+    }
+
+    #finale.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      animation: fadeInZoom 1.5s forwards;
+    }
+
+    @keyframes fadeInZoom {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>IMPOSTORE</h1>
+  <h3 id="sottotitolo">by gallo</h3>
+
+  <!-- Inserimento numero giocatori e impostori -->
+  <div id="gamearea" class="container active">
+    <h3>Giocatori</h3>
+    <input type="number" id="giocatori" min="3" inputmode="numeric" pattern="[0-9]*" placeholder="Numero giocatori (min 3)" />
+    <h3>Impostori</h3>
+    <input type="number" id="impostori" min="1" inputmode="numeric" pattern="[0-9]*" placeholder="Numero impostori" />
+    <button id="btnAvanti1">Avanti ></button>
+  </div>
+
+  <!-- Inserimento nomi giocatori -->
+  <div id="gamearea1" class="container">
+    <h3>Inserisci il tuo nome</h3>
+    <input type="text" id="nome" autocomplete="off" placeholder="Inserisci nome..." />
+    <button id="btnAvanti2">Avanti ></button>
+    <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;" id="progress">0 / 0</div>
+  </div>
+
+  <!-- Main game area per scoprire parole -->
+  <div id="gamearea2" class="container">
+    <h3 id="nomegiocatore"></h3>
+    <input type="text" id="parola" readonly />
+    <div class="row-buttons">
+      <button id="btnScopri">Scopri ></button>
+      <button id="btnPassa">Passa ></button>
+    </div>
+  </div>
+
+  <!-- Area votazioni -->
+  <div id="gamearea3" class="container">
+    <h3 id="nomegiocatore2"></h3>
+    <div id="notifica"></div>
+    <div class="triple-buttons">
+      <button id="btnRicordo">NON RICORDO</button>
+      <button id="btnVota">VOTA</button>
+      <button id="btnRestart">RESTART</button>
+    </div>
+  </div>
+
+  <!-- Info popup votazione -->
+  <div id="info">
+    <h3 id="nomegiocatore3"></h3>
+    <button id="btnScorri">></button>
+    <button id="btnSeleziona">O</button>
+    <button id="btnChiudi">X</button>
+  </div>
+
+  <!-- Info popup parola -->
+  <div id="info1">
+    <h3 id="nomegiocatore4"></h3>
+    <input type="text" id="parola1" readonly />
+    <div class="row-buttons" style="margin-top: 10px;">
+      <button id="btnScorri1">></button>
+      <button id="btnSeleziona1">O</button>
+      <button id="btnChiudi1">X</button>
+    </div>
+  </div>
+
+  <!-- Contenitore animazione finale -->
+  <div id="finale"></div>
+
+  <script>
+    // Variabili di gioco
+    let vetNomi = [];
+    let S = []; // impostori scelti
+    let j = 0; // indice giocatore per parola
+    let y = 0; // indice per votazione
+    let parole = [
+      // Colori
+      "rosso", "blu", "verde", "giallo", "viola", "arancione", "nero", "bianco", "grigio", "rosa", "marrone", "turchese", "oro", "argento",
+      // Animali
+      "cane", "gatto", "leone", "tigre", "elefante", "zebra", "giraffa", "pinguino", "delfino", "squalo",
+      "volpe", "lupo", "orso", "aquila", "tartaruga", "canguro", "koala", "scimmia", "coccodrillo", "rinoceronte",
+      "ippopotamo", "struzzo", "pipistrello", "riccio", "gufo", "pappagallo", "polpo", "medusa", "granchio", "farfalla",
+      // Film e serie TV
+      "Inception", "Avatar", "Titanic", "Matrix", "Interstellar",
+      "Jurassic Park", "Shrek", "Toy Story", "Harry Potter", "Star Wars", "Stranger Things", "Breaking Bad", "The Office",
+      "Friends", "The Mandalorian", "Sherlock", "Dark", "The Witcher", "Lost", "Vikings", "Peaky Blinders", "Squid Game", "La Casa di Carta",
+      // Videogiochi
+      "Minecraft", "Fortnite", "Among Us", "Zelda", "Mario", "Pokémon", "GTA", "Overwatch", "Rocket League", "Roblox",
+      "FIFA", "Call of Duty", "Tetris", "Pac-Man", "The Sims", "League of Legends",
+      // Cibo e bevande
+      "pizza", "pasta", "hamburger", "sushi", "gelato", "cioccolato", "mela", "banana", "patatine", "panino",
+      "lasagna", "tiramisù", "focaccia", "risotto", "pancake", "popcorn", "caffè", "cappuccino", "cocomero", "kebab",
+      // Argomenti e materie
+      "filosofia", "storia", "scienza", "arte", "musica", "matematica", "astronomia", "tecnologia", "geografia", "mitologia",
+      // Oggetti di uso comune
+      "sedia", "tavolo", "telefono", "computer", "lampada", "libro", "penna", "bicchiere", "chiave", "zaino",
+      "ombrello", "occhiali", "orologio", "specchio", "forbici", "cuscino", "valigia", "scala", "martello", "candela",
+      // Professioni
+      "medico", "insegnante", "pompiere", "astronauta", "cuoco", "avvocato", "pilota", "idraulico", "poliziotto", "giornalista",
+      "muratore", "veterinario", "barista", "meccanico", "fotografo", "programmatore", "attore", "cantante",
+      // Sport
+      "calcio", "basket", "tennis", "nuoto", "sci", "pallavolo", "ciclismo", "boxe", "surf", "atletica",
+      "pattinaggio", "arrampicata", "scacchi", "bowling", "golf", "rugby",
+      // Luoghi
+      "spiaggia", "montagna", "deserto", "foresta", "vulcano", "isola", "cascata", "grotta", "castello", "aeroporto",
+      "ospedale", "biblioteca", "stadio", "supermercato", "cinema", "museo", "parco", "porto", "vulcano", "faro",
+      // Mestieri fantastici / personaggi
+      "vampiro", "zombie", "supereroe", "pirata", "ninja", "mago", "alieno", "robot", "fantasma", "dinosauro",
+      "sirena", "drago", "unicorno", "gigante", "strega", "cavaliere",
+      // Fenomeni naturali / meteo
+      "temporale", "arcobaleno", "terremoto", "tornado", "eclissi", "nevicata", "alba", "tramonto", "fulmine", "nebbia",
+      // Mezzi di trasporto
+      "aereo", "treno", "bicicletta", "monopattino", "sottomarino", "mongolfiera", "elicottero", "nave", "motocicletta", "razzo",
+      // Emozioni e concetti astratti
+      "amore", "paura", "gelosia", "libertà", "nostalgia", "coraggio", "vendetta", "amicizia", "fortuna", "silenzio"
+    ];
+
+    let paroleImpostore = "";
+    let paroleCittadino = "";
+
+    // Elementi DOM
+    const dom = {
+      g: document.getElementById("giocatori"),
+      i: document.getElementById("impostori"),
+      nomeInput: document.getElementById("nome"),
+      nomeGiocatore: document.getElementById("nomegiocatore"),
+      parolaInput: document.getElementById("parola"),
+      gamearea: document.getElementById("gamearea"),
+      gamearea1: document.getElementById("gamearea1"),
+      gamearea2: document.getElementById("gamearea2"),
+      gamearea3: document.getElementById("gamearea3"),
+      progress: document.getElementById("progress"),
+      nomeGiocatore2: document.getElementById("nomegiocatore2"),
+      notifica: document.getElementById("notifica"),
+      info: document.getElementById("info"),
+      info1: document.getElementById("info1"),
+      nomegiocatore3: document.getElementById("nomegiocatore3"),
+      nomegiocatore4: document.getElementById("nomegiocatore4"),
+      parola1: document.getElementById("parola1"),
+      finale: document.getElementById("finale")
+    };
+
+    function mostra(container) {
+      [dom.gamearea, dom.gamearea1, dom.gamearea2, dom.gamearea3, dom.info, dom.info1].forEach(div =>
+        div.classList.remove('active'));
+      container.classList.add('active');
+    }
+
+    dom.g.addEventListener("input", () => {
+      let gVal = parseInt(dom.g.value);
+      if (isNaN(gVal) || gVal < 3) {
+        dom.i.max = 1;
+        return;
+      }
+      let max;
+      if (gVal === 3) max = 1;
+      else if (gVal > 5 && gVal % 2 === 0) max = Math.ceil(gVal / 2) + 1;
+      else max = Math.ceil(gVal / 2);
+      dom.i.max = max;
+
+      if (parseInt(dom.i.value) > max) dom.i.value = max;
+    });
+
+    function scegliImpostori(num, nomi) {
+      let impostori = [];
+      while (impostori.length < num) {
+        let r = Math.floor(Math.random() * nomi.length);
+        if (!impostori.includes(nomi[r])) impostori.push(nomi[r]);
+      }
+      return impostori;
+    }
+
+    document.getElementById("btnAvanti1").addEventListener('click', () => {
+      let gioc = parseInt(dom.g.value);
+      let impost = parseInt(dom.i.value);
+      if (!gioc || gioc < 3) {
+        alert("Inserisci almeno 3 giocatori");
+        dom.g.focus();
+        return;
+      }
+      if (!impost || impost < 1) {
+        alert("Inserisci almeno 1 impostore");
+        dom.i.focus();
+        return;
+      }
+      if (impost >= gioc) {
+        alert("Gli impostori devono essere meno dei giocatori");
+        dom.i.focus();
+        return;
+      }
+      vetNomi = [];
+      j = 0;
+      y = 0;
+      mostra(dom.gamearea1);
+      aggiornaProgress();
+      dom.nomeInput.focus();
+    });
+
+    function aggiornaProgress() {
+      dom.progress.textContent = `${vetNomi.length} / ${dom.g.value || 0}`;
+    }
+
+    document.getElementById("btnAvanti2").addEventListener('click', () => {
+      const nome = dom.nomeInput.value.trim();
+      if (!nome) {
+        alert("Inserisci un nome valido");
+        dom.nomeInput.focus();
+        return;
+      }
+      if (vetNomi.includes(nome)) {
+        alert("Nome già inserito, scegli un altro.");
+        dom.nomeInput.value = "";
+        dom.nomeInput.focus();
+        return;
+      }
+      vetNomi.push(nome);
+      dom.nomeInput.value = "";
+      aggiornaProgress();
+
+      if (vetNomi.length === parseInt(dom.g.value)) {
+        S = scegliImpostori(parseInt(dom.i.value), vetNomi);
+        paroleImpostore = parole[Math.floor(Math.random() * parole.length)];
+        do {
+          paroleCittadino = parole[Math.floor(Math.random() * parole.length)];
+        } while (paroleCittadino === paroleImpostore);
+        j = 0;
+        dom.nomeGiocatore.innerText = vetNomi[j];
+        dom.parolaInput.placeholder = "";
+        mostra(dom.gamearea2);
+      } else {
+        dom.nomeInput.focus();
+      }
+    });
+
+    document.getElementById("btnScopri").addEventListener('click', () => {
+      const nomeAttuale = vetNomi[j];
+      dom.nomeGiocatore.innerText = nomeAttuale;
+      if (S.includes(nomeAttuale)) dom.parolaInput.placeholder = "sei l'impostore!";
+      else dom.parolaInput.placeholder = paroleCittadino;
+    });
+
+    document.getElementById("btnPassa").addEventListener('click', () => {
+      if (j >= vetNomi.length - 1) {
+        dom.nomeGiocatore2.innerText = "Inizia: " + vetNomi[Math.floor(Math.random() * vetNomi.length)];
+        mostra(dom.gamearea3);
+      } else {
+        j++;
+        dom.nomeGiocatore.innerText = vetNomi[j];
+        dom.parolaInput.placeholder = "";
+      }
+    });
+
+    document.getElementById("btnRestart").addEventListener('click', () => location.reload());
+
+    document.getElementById("btnVota").addEventListener('click', () => {
+      y = 0;
+      dom.nomegiocatore3.innerText = vetNomi[0];
+      mostra(dom.info);
+    });
+
+    document.getElementById("btnRicordo").addEventListener('click', () => {
+      y = 0;
+      dom.nomegiocatore4.innerText = vetNomi[0];
+      dom.parola1.placeholder = "";
+      mostra(dom.info1);
+    });
+
+    function X() {
+      dom.info.classList.remove('active');
+      dom.info1.classList.remove('active');
+      dom.parola1.placeholder = "";
+      mostra(dom.gamearea3);
+    }
+    document.getElementById("btnChiudi").addEventListener('click', X);
+    document.getElementById("btnChiudi1").addEventListener('click', X);
+
+    function scorriPopup() {
+      y = (y < vetNomi.length - 1) ? y + 1 : 0;
+      dom.nomegiocatore3.innerText = vetNomi[y];
+      dom.nomegiocatore4.innerText = vetNomi[y];
+      dom.parola1.placeholder = "";
+    }
+    document.getElementById("btnScorri").addEventListener('click', scorriPopup);
+    document.getElementById("btnScorri1").addEventListener('click', scorriPopup);
+
+    // Funzione animazione finale con messaggio e colore di sfondo
+    function animazioneFinale(messaggio, colore = '#e74c3c') {
+      const finale = dom.finale;
+      finale.style.backgroundColor = colore;
+      finale.innerHTML = messaggio.replace(/\n/g, "<br>");
+      finale.classList.add('show');
+      [dom.gamearea, dom.gamearea1, dom.gamearea2, dom.gamearea3, dom.info, dom.info1].forEach(div =>
+        div.classList.remove('active'));
+      // disabilita scroll pagina
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => location.reload(), 4000);
+    }
+
+    document.getElementById("btnSeleziona").addEventListener('click', () => {
+      let selezionato = dom.nomegiocatore3.innerText;
+      if (S.includes(selezionato)) {
+        dom.i.value = parseInt(dom.i.value) - 1;
+        if (dom.i.value < 0) dom.i.value = 0;
+        let idx = vetNomi.indexOf(selezionato);
+        if (idx > -1) vetNomi.splice(idx, 1);
+        let idxS = S.indexOf(selezionato);
+        if (idxS > -1) S.splice(idxS, 1);
+
+        if (dom.i.value == 0) {
+          animazioneFinale(`Il giocatore "${selezionato}" era l'impostore!<br>Avete vinto!`, '#27ae60');
+        } else {
+          dom.notifica.innerText = "Avete eliminato l'impostore!";
+          setTimeout(() => {
+            dom.notifica.innerText = "";
+            X();
+          }, 1500);
+        }
+      } else {
+        dom.g.value = parseInt(dom.g.value) - 1;
+        if (dom.g.value < 0) dom.g.value = 0;
+        let idx = vetNomi.indexOf(selezionato);
+        if (idx > -1) vetNomi.splice(idx, 1);
+
+        let numCittadini = parseInt(dom.g.value) - parseInt(dom.i.value);
+        let numImpostori = parseInt(dom.i.value);
+
+        if (numImpostori >= numCittadini) {
+          animazioneFinale("Gli impostori hanno vinto!", '#c0392b');
+        } else {
+          dom.notifica.innerText = "Avete eliminato un cittadino!";
+          setTimeout(() => {
+            dom.notifica.innerText = "";
+            X();
+          }, 1500);
+        }
+      }
+    });
+
+    document.getElementById("btnSeleziona1").addEventListener('click', () => {
+      let selezionato = dom.nomegiocatore4.innerText;
+      if (S.includes(selezionato)) dom.parola1.placeholder = "sei l'impostore!";
+      else dom.parola1.placeholder = paroleCittadino;
+    });
+
+    window.onload = () => {
+      mostra(dom.gamearea);
+      dom.g.focus();
+    };
+  </script>
+</body>
+
+</html>
